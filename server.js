@@ -1,8 +1,8 @@
 import express from 'express';
+import cors from 'cors';
 import Database from 'better-sqlite3';
 import crypto from 'crypto';
 import students from './data/students.js';
-
 const db = new Database('college.db');
 
 db.exec(`
@@ -224,6 +224,11 @@ if (!get("SELECT 1 FROM meta WHERE k='seeded'")) {
 
 const app = express();
 
+app.use(cors({
+    origin: process.env.FRONTEND_URL || 'http://localhost:5173',
+    credentials: true
+}));
+
 app.use(express.json());
 app.use(express.static('dist'));
 
@@ -232,10 +237,10 @@ app.post('/api/login', (q, r) => {
 
     const u = get(
         'SELECT * FROM users WHERE roll=?',
-        String(q.body?.roll)
+        String(q.body ? .roll)
     );
 
-    if (!u || !ok(String(q.body?.password ?? ''), u.password)) {
+    if (!u || !ok(String(q.body ? .password ? ? ''), u.password)) {
         return r.status(401).json({
             error: 'Wrong roll number or password'
         });
@@ -307,7 +312,7 @@ app.get('/api/courses', (q, r) => {
 });
 
 // Exams, schedule, news and events
-for (const t of ['exams', 'schedule', 'news', 'events']) {
+for (const t of['exams', 'schedule', 'news', 'events']) {
 
     app.get('/api/' + t, (q, r) => {
         r.json(
@@ -319,9 +324,9 @@ for (const t of ['exams', 'schedule', 'news', 'events']) {
 // Update profile
 app.put('/api/me', (q, r) => {
 
-    for (const k of ['email', 'phone', 'address', 'emergency']) {
+    for (const k of['email', 'phone', 'address', 'emergency']) {
 
-        if (typeof q.body?.[k] === 'string') {
+        if (typeof q.body ? .[k] === 'string') {
             run(
                 `UPDATE users SET ${k}=? WHERE id=?`,
                 q.body[k].slice(0, 120),
@@ -365,7 +370,7 @@ app.put('/api/password', (q, r) => {
 app.put('/api/registration', (q, r) => {
 
     const codes = [
-        ...new Set([].concat(q.body?.codes || []).map(String))
+        ...new Set([].concat(q.body ? .codes || []).map(String))
     ];
 
     const found = codes.map(c =>
@@ -400,7 +405,7 @@ app.put('/api/registration', (q, r) => {
                 'INSERT INTO enrollments VALUES(?,?,?)',
                 q.uid,
                 c,
-                old[c] ?? null
+                old[c] ? ? null
             )
         );
 
@@ -441,8 +446,7 @@ const admin = (q, r, next) => {
 const valid = d =>
     d &&
     String(d.roll || '').trim() &&
-    String(d.name || '').trim() &&
-    ['enrolled', 'attendance', 'books', 'fees'].every(
+    String(d.name || '').trim() && ['enrolled', 'attendance', 'books', 'fees'].every(
         k => d[k] === undefined || Array.isArray(d[k])
     ) &&
     (d.attendance || []).length <= 31;
@@ -531,9 +535,9 @@ app.use((err, q, r, next) => {
 
     console.error(err);
 
-    const message = String(err.message).includes('UNIQUE')
-        ? 'That roll number or course already exists'
-        : 'Invalid data';
+    const message = String(err.message).includes('UNIQUE') ?
+        'That roll number or course already exists' :
+        'Invalid data';
 
     r.status(400).json({ error: message });
 });
